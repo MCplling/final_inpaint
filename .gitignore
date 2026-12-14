@@ -1,0 +1,23 @@
+# Python 字节码
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE
+.idea/
+.vscode/
+
+# 模型权重
+*.pth
+*.pt
+*.pth.tar
+*.pkl
+
+# 数据集与训练产物（体积大，不提交）
+data/
+dataset/
+checkpoints/
+logs/
+runs/
+*.rar
+*.zip
