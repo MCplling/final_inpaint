@@ -49,8 +49,18 @@ final_inpaint/
 | 参考代码 2 | `end/期末考试安排/down_use.rar` → `2---context-encoder-pytorch-master.zip` | [fbuchert/context-encoder-pytorch](https://github.com/fbuchert/context-encoder-pytorch)。按论文官方 Lua 实现改写，`ContextEncoder / ContextDecoder / ContextGenerator / ContextDiscriminator` 分层清晰，带 TensorBoard 记录与 `eval.py` 评估脚本 |
 | 论文 PDF | `end/期末考试安排/1---.pdf` | CVPR 2016 原文（IEEE Xplore 版本） |
 
-两份参考代码都基于较旧的 PyTorch / SciPy 接口（例如 `psnr.py` 使用已废弃的 `scipy.misc`），
-**需要改写**后才能在当前环境运行，不能直接照搬。
+两份参考代码都是完整的独立项目，但写于较旧的库版本，在当前环境里原样运行会遇到少量问题。
+以下是在 conda 环境 `test_visual`（Python 3.13、torch 2.11、Pillow 12.3）中实测的结果：
+
+- **参考代码 1**：`train.py`、`test.py` 的全部导入和网络前向计算都能正常执行。
+  把 `dataset.rar` 解压到项目根目录，就满足它要求数据所在的目录布局。
+  `test_one.py` 会报错，因为它用到的 `Image.ANTIALIAS` 在新版 Pillow 中已被删除。
+  测试前还需要训练好的模型文件，压缩包里没有提供。
+- **参考代码 2**：`main.py` 一启动就会导入没有安装的 `polyaxon_client`，需要先安装这个包，或者去掉这一行导入。
+  它默认使用的数据集是 CIFAR-10，不是课程提供的 Paris 数据集。
+
+以上只检查了导入和前向计算，没有实际跑完训练或测试。
+无论参考代码能否直接运行，题目要求的都是在 sample 代码架构上改写实现，参考代码只用于对照。
 
 两份参考代码中自带的图片数据集（`paris_eval_gt/`、`val_corrupted/`）没有复制进来，
 它们与课程数据集里的验证集完全相同，见下一节。

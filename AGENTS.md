@@ -13,6 +13,6 @@
 ## 仓库约定
 
 - 仓库根目录就是课程提供的 sample 代码（一个 UNet 语义分割示例），**实现必须在这一架构上改写完成**，保持它的代码组织形式：入口为 `train.py` / `test.py`，参数在 `configs/config_loader.py`，网络结构与训练逻辑在 `model/`，数据读取在 `dataset.py`。
-- `reference/` 下是论文 PDF 和两份论文参考代码，**只读，不要修改**，只供参考改写。两份参考代码基于较旧的 PyTorch / SciPy 接口，不能直接运行。
+- `reference/` 下是论文 PDF 和两份论文参考代码，**只读，不要修改**，只供参考改写。两份参考代码在当前环境里原样运行会遇到少量问题，实测情况见 `README.md` 的“文件来源”一节。
 - 数据集位于项目根目录的 `dataset/`（Paris StreetView，需从课程提供的 `dataset.rar` 解压得到），**不要提交数据集和模型权重**（`dataset/`、`data/`、`*.pth` 已在 `.gitignore` 中忽略）。
 - `test.py` 需要能在验证集上计算并输出图像修复的评价指标（例如 PSNR、SSIM、L1 / L2 误差），供报告引用。
