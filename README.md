@@ -6,9 +6,7 @@
 
 ## 当前状态
 
-本仓库目前只完成了**准备工作**：干净的课程 sample 代码、论文参考资料、数据集说明，
-以及实验步骤和报告填写的指导框架。Context Encoder 的实现、训练与指标测试**尚未开始**。
-给 Codex 等编码代理的工作说明见 `AGENTS.md`。
+当前默认使用课程规模 CE（64 通道、4000 单元瓶颈、25 轮）。每轮验证，使用 test.py --run full_course --checkpoint best --split test 复测验证最优权重。旧版 4/12 轮实验单列存档。复测现有权重和从头训练见 [实验步骤](EXPERIMENT_GUIDE.md)，原始框架核对、论文与当前代码差异见 [报告笔记](REPORT_GUIDE.md)。运行产物保存在本机 runs/，不随 Git 分发。
 
 ## 题目原文
 
@@ -18,30 +16,7 @@
 
 ## 目录结构
 
-```
-final_inpaint/
-├── train.py                    # sample 训练入口：读配置 → 建模 → 数据集 → Trainer
-├── test.py                     # sample 测试入口：单张图 / 整个测试集的 Dice
-├── dataset.py                  # MyDataset
-├── configs/
-│   └── config_loader.py        # 命令行参数：--batch_size / --start_epoch / --epochs
-├── model/
-│   ├── UNet.py                 # 带 CBAM 注意力的 UNet
-│   ├── UNet2.py                # 不带注意力的 UNet
-│   ├── training.py             # Trainer：BCEWithLogitsLoss + Adam
-│   └── test_attention*.py      # 实践 8 的注意力测试脚本
-├── reference/                  # 参考资料，只读，不要修改
-│   ├── Context_Encoders_CVPR2016.pdf       # 论文原文
-│   ├── context_encoder_pytorch-master/     # 参考代码 1
-│   └── context-encoder-pytorch-master/     # 参考代码 2
-├── AGENTS.md                   # 给 Codex 的工作说明
-├── EXPERIMENT_GUIDE.md         # 实验步骤指导（框架，待实验过程中补充）
-├── REPORT_GUIDE.md             # 期末报告填写指导（框架，待实验完成后填写）
-└── .gitignore
-```
-
-根目录下的 `train.py`、`test.py`、`dataset.py`、`configs/`、`model/` 是课程提供的 sample 代码（一个 UNet 语义分割示例），
-目前**原样保留、未做任何修改**，题目 2 的实现需要在这一架构上改写完成。
+沿用 train.py → configs/config_loader.py → MyDataset → Trainer.train_model()，test.py 负责评估。model/context_encoder.py 定义 CE、小波生成器和局部判别器。原 UNet、UNet2 和注意力示例仅保留作对照。以下文件来源表描述改写之前的初始版本。
 
 ## 文件来源
 
@@ -97,10 +72,4 @@ dataset/
 
 ## 环境依赖
 
-原始 sample 代码依赖：`torch`、`torchvision`、`numpy`、`Pillow`、`configargparse`，
-另外 `dataset.py` 还导入了 `nibabel`（导入后并未使用）。
-
-## Git 历史
-
-- 第 1 个提交：课程原始 sample 代码（未改动），之后的改动都可以与它对比。
-- 第 2 个提交：参考资料与说明文档。
+训练测试使用 torch、torchvision、Pillow、numpy 和 configargparse。CIFAR-10 使用 torchvision 标准 data/cifar-10-batches-py 目录。reference/ 仅供阅读。初始 sample 版本为 1714120，实测基于修改后的工作目录。
