@@ -6,8 +6,9 @@
 
 ## 当前状态
 
-本仓库目前只完成了**准备工作**：干净的课程 sample 代码、论文参考资料、数据集说明。
-Context Encoder 的实现、训练与指标测试**尚未开始**。给 Codex 等编码代理的工作说明见 `AGENTS.md`。
+本仓库目前只完成了**准备工作**：干净的课程 sample 代码、论文参考资料、数据集说明，
+以及实验步骤和报告填写的指导框架。Context Encoder 的实现、训练与指标测试**尚未开始**。
+给 Codex 等编码代理的工作说明见 `AGENTS.md`。
 
 ## 题目原文
 
@@ -34,6 +35,8 @@ final_inpaint/
 │   ├── context_encoder_pytorch-master/     # 参考代码 1
 │   └── context-encoder-pytorch-master/     # 参考代码 2
 ├── AGENTS.md                   # 给 Codex 的工作说明
+├── EXPERIMENT_GUIDE.md         # 实验步骤指导（框架，待实验过程中补充）
+├── REPORT_GUIDE.md             # 期末报告填写指导（框架，待实验完成后填写）
 └── .gitignore
 ```
 
@@ -72,10 +75,19 @@ final_inpaint/
 
 ```
 dataset/
-├── train/paris_train/                      # 3000 张训练图片（.jpg）
-├── val/paris_eval/                         # 100 张验证图片（001_im.png ~ 100_im.png），即论文使用的 Paris 评测集
-└── val_corrupted/paris_eval_corrupted/     # 100 张对应的中心区域缺失图片
+├── train/paris_train/                      # 3000 张训练图片（.jpg），均为 936×537 的原始尺寸，未裁剪
+├── val/paris_eval/                         # 100 张验证图片（001_im.png ~ 100_im.png），227×227，即论文使用的 Paris 评测集
+└── val_corrupted/paris_eval_corrupted/     # 100 张对应的缺失图片，227×227
 ```
+
+以上信息是从 `dataset.rar` 中逐张核对得到的：
+
+- 训练图片没有预先裁剪或缩放，训练前需要处理成固定大小。
+- `val_corrupted` 里的图片是把验证原图中心 99×99 的区域（x、y 都在 64–162 之间）填成纯白色得到的，
+  其余像素与原图完全相同。
+- 参考代码 1 的 `test.py` 不读取 `val_corrupted`：它把验证原图缩放并裁剪成 128×128，
+  再把中心 64×64 的区域填成数据集的平均颜色 (117, 104, 123) 作为网络的输入，
+  然后对修补结果和原图的中心区域计算 PSNR。
 
 `dataset/`、`data/` 与模型权重（`*.pth`）已在 `.gitignore` 中忽略，不会被提交。
 
