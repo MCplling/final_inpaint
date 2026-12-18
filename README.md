@@ -39,7 +39,7 @@
   把 `dataset.rar` 解压到项目根目录，就满足它要求数据所在的目录布局。
   测试前还需要训练好的模型文件，压缩包里没有提供。
 - **参考代码 2**：`main.py` 一启动就会导入没有安装的 `polyaxon_client`，需要先安装这个包，或者去掉这一行导入。
-  它默认使用的数据集是 CIFAR-10，不是课程提供的 Paris 数据集。
+  它的默认数据配置与课程 Paris 不同，本项目未引入其数据加载器。
 
 以上结论来自对代码中具体语句的逐项实测，没有实际跑完训练或测试。
 题目要求的正是在 sample 代码架构上改写实现，参考代码只用于对照。
@@ -72,4 +72,4 @@ dataset/
 
 ## 环境依赖
 
-训练测试使用 torch、torchvision、Pillow、numpy 和 configargparse。CIFAR-10 使用 torchvision 标准 data/cifar-10-batches-py 目录。reference/ 仅供阅读。初始 sample 版本为 1714120，实测基于修改后的工作目录。
+训练测试使用 torch、torchvision、Pillow、numpy 和 configargparse。题目 2 只读课程 Paris StreetView 数据集，默认根目录为 dataset/。reference/ 仅供阅读。初始 sample 版本为 1714120，实测基于修改后的工作目录。

@@ -2,7 +2,7 @@
 
 ## 0. 一句话主线
 
-先复测 CE，再用同一批 Paris 图比较小波生成器，最后单独看 CIFAR-10 和损失消融。报告笔记见 [REPORT_GUIDE.md](REPORT_GUIDE.md)。以下为本机 PowerShell 命令，每个代码块都在项目根目录执行。
+题目 2 只使用 Paris StreetView。先复测 CE，再用相同样本比较生成器、重叠带和对抗项。报告笔记见 [REPORT_GUIDE.md](REPORT_GUIDE.md)。以下为本机 PowerShell 命令，每个代码块都在项目根目录执行。
 
 ## 1. 阶段划分
 
@@ -14,14 +14,10 @@ $py = "$HOME\anaconda3\envs\test_visual\python.exe"
 & $py -c "import torch, torchvision, configargparse, PIL; print(torch.__version__,torch.cuda.is_available())"
 ~~~
 
-本机数据已备好。换目录时按需恢复。CIFAR-10 直接使用本地标准文件，torchvision 会检查完整性。
+本机已备好课程数据。换目录时可解压原包，或用 --root 指向包含 train 和 val 的 Paris 根目录。
 
 ~~~powershell
 if (!(Test-Path dataset)) { tar xf ..\期末考试安排\dataset.rar }
-if (!(Test-Path data\cifar-10-batches-py)) {
-    New-Item -ItemType Directory -Force data
-    Copy-Item '..\..\practise\6\down_use\2---context-encoder-pytorch-master\context-encoder-pytorch-master\data\cifar-10-batches-py' -Destination data -Recurse
-}
 ~~~
 
 ### 先看已有结果
@@ -37,7 +33,7 @@ if (!(Test-Path data\cifar-10-batches-py)) {
 & $py test.py --run no_overlap40 --checkpoint best --split test
 ~~~
 
-默认 --checkpoint last 是末轮。best 是逐轮验证集平均 PSNR 最高的生成器，未指定 --split 时读取 val。旧 ce5、wave5、cifar2 等只支持 last。测试时结构与数据集由权重自动恢复。--limit 仅影响本次命令，正式结果不加此参数。
+默认 --checkpoint last 是末轮。best 是逐轮验证集平均 PSNR 最高的生成器，未指定 --split 时读取 val。旧 ce5、wave5 等只支持 last。测试时模型结构由权重自动恢复，数据固定为 Paris。--limit 仅影响本次命令，正式结果不加此参数。
 
 ### 从零训练，使用新名称避免覆盖
 
@@ -48,7 +44,6 @@ if (!(Test-Path data\cifar-10-batches-py)) {
 & $py train.py --run my_paper --profile paper
 & $py train.py --run my_small --profile course --nef 32 --ngf 32 --nBottleneck 256
 & $py train.py --run my_wave --profile course --model wave
-& $py train.py --run my_cifar --profile course --dataset cifar
 & $py train.py --run my_mse --profile course --adv 0
 & $py train.py --run my_no_overlap --profile course --overlap 0
 & $py train.py --run my_small64 --overlap 0 --nef 32 --ngf 32 --nBottleneck 256
@@ -61,7 +56,6 @@ if (!(Test-Path data\cifar-10-batches-py)) {
 |full_paper|my_paper|联合改变学习率比例、对抗权重和重叠带有何影响？|
 |small25|my_small|缩小生成器后有何变化？D 保留 64 通道以控制变量。|
 |wave25|my_wave|改用小波生成器的结果怎样？|
-|cifar25|my_cifar|相同训练预算换数据集后有何现象？|
 |mse25|my_mse|保留加权重建、去掉对抗项怎样？|
 |no_overlap25|my_no_overlap|训练也遮满 64，去掉已知边缘监督，结果怎样？|
 |small_hole64|my_small64|训练、测试都遮 64 时，缩小 CE 影响多大？|
@@ -87,19 +81,19 @@ Copy-Item runs/my_no_overlap runs/my_no_overlap40 -Recurse
 3. 用 val 选定方案，再跑留出测试。以下循环只处理已经训练好的新目录。不同测试会写出不同文件，相同命令重复运行会刷新同名输出。
 
 ~~~powershell
-foreach ($name in 'my_course','my_paper','my_small','my_wave','my_cifar','my_mse','my_no_overlap','my_small64','my_wave64') {
+foreach ($name in 'my_course','my_paper','my_small','my_wave','my_mse','my_no_overlap','my_small64','my_wave64') {
     if (Test-Path "runs/$name/best.pth") {
         & $py test.py --run $name --checkpoint best --split test
     }
 }
 ~~~
 
-### 六组有重叠带的实验怎样复核
+### 五组有重叠带的实验怎样复核
 
 统一表用 --checkpoint best，按 64×64 验证集 PSNR 选模。若要报告每组训练满 25 轮且洞宽与训练一致的结果，使用下列循环。先确认 train.csv 末行是第 25 轮，若已续训请改用保存的 25 轮目录。--matched 只改变评估时的遮挡和计分范围，不改变选模依据。
 
 ~~~powershell
-foreach ($name in 'full_course','full_paper','small25','wave25','mse25','cifar25') {
+foreach ($name in 'full_course','full_paper','small25','wave25','mse25') {
     & $py test.py --run $name --checkpoint last --split val --matched
     & $py test.py --run $name --checkpoint last --split test --matched
 }
@@ -113,7 +107,7 @@ foreach ($name in 'full_course','full_paper','small25','wave25','mse25','cifar25
 & $py test.py --run full_course --checkpoint last --split test
 ~~~
 
-末轮匹配评估输出为 val_e25_n200_hole56.csv 和 test_e25_n100_hole56.csv，论文策略版结尾为 hole50。原 best 文件保留。runs/overlap_check25.csv 是本次核对生成的静态汇总，重新测试后以各运行目录的新 CSV 为准。报告指导 8.1 分列各组结果。
+末轮匹配评估输出为 val_e25_n200_hole56.csv 和 test_e25_n100_hole56.csv，论文策略版结尾为 hole50。原 best 文件保留。runs/paris_overlap_check25.csv 是本次核对生成的静态汇总，重新测试后以各运行目录的新 CSV 为准。报告指导 8.1 分列各组结果。
 
 ## 2. 实验记录
 
