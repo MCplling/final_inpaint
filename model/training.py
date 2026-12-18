@@ -35,6 +35,8 @@ class Trainer(object):
         self.path.mkdir(parents=True, exist_ok=True)
         if self.start_epoch:
             state = torch.load(self.path/'last.pth', map_location="cpu", weights_only=True)
+            if state['args'].get('dataset', 'paris') != 'paris':
+                raise ValueError('Choose a Paris StreetView checkpoint to resume training.')
             if 'nef' not in state['args']:
                 raise ValueError('Old checkpoints support evaluation only. Start a new run.')
             self.best = state['best']

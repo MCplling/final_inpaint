@@ -45,7 +45,8 @@ def eval():
     args = cfg_loader.get_config()
     path = Path('runs') / args.run
     state = torch.load(path/f'{args.checkpoint}.pth', map_location='cpu', weights_only=True)
-    args.dataset = state['args']['dataset']
+    if state['args'].get('dataset', 'paris') != 'paris':
+        raise ValueError('Choose a Paris StreetView checkpoint for evaluation.')
     args.root = args.root or state['args']['root']
     model = generator(state['args'])
     model.load_state_dict(state['G'])
@@ -76,7 +77,7 @@ def eval():
         for key, row in zip(test_dataset.img_list, scores.tolist()):
             writer.writerow([str(key), *row])
         writer.writerow(['mean', *scores.mean(0).tolist()])
-    print(args.run, args.dataset, prefix, sum(p.numel() for p in model.parameters()),
+    print(args.run, 'paris', prefix, sum(p.numel() for p in model.parameters()),
           dict(zip(names, scores.mean(0).tolist())))
 
 

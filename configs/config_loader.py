@@ -13,8 +13,7 @@ def config_parser():
                         help='total number of training rounds')
 
     parser.add_argument('--model', choices=['ce','wave'], default='ce')
-    parser.add_argument('--dataset', choices=['paris','cifar'], default='paris')
-    parser.add_argument('--root')
+    parser.add_argument('--root', help='Paris StreetView root (default: ./dataset)')
     parser.add_argument('--run', required=True)
     parser.add_argument('--lr', type=float, default=0.0002)
     parser.add_argument('--adv', type=float, default=None)

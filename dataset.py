@@ -1,10 +1,8 @@
 from pathlib import Path
 import random
-import torch
 from torch.utils.data import Dataset
 from PIL import Image
 from torchvision import transforms
-from torchvision.datasets import CIFAR10
 
 
 class MyDataset(Dataset):
@@ -13,23 +11,14 @@ class MyDataset(Dataset):
         self.margin = args.overlap if split == "train" else 0
         self.transform = transforms.Compose([transforms.Resize(128), transforms.CenterCrop(128),
                                              transforms.ToTensor(), transforms.Normalize([.5]*3, [.5]*3)])
-        self.cifar = args.dataset == 'cifar'
-        if self.cifar:
-            self.images = CIFAR10(args.root or './data', train=split != 'test', download=False)
-            # 每类等量抽样，验证集与训练集在各类内互斥。
-            self.img_list = []
-            for k in range(10):
-                ids = [i for i, label in enumerate(self.images.targets) if label == k]
-                random.Random(42+k).shuffle(ids)
-                self.img_list.extend(ids[280:300] if split == 'val' else ids[:280 if split == 'train' else 10])
+        root = Path(args.root or './dataset')
+        if split == 'test':
+            self.img_list = sorted(root.glob('val/paris_eval/*.png'))
         else:
-            root = Path(args.root or './dataset')
-            if split == 'test':
-                self.img_list = sorted(root.glob('val/paris_eval/*.png'))
-            else:
-                self.img_list = sorted(root.glob('train/paris_train/*.jpg'))
-                random.Random(42).shuffle(self.img_list)
-                self.img_list = self.img_list[:2800] if split == 'train' else self.img_list[2800:]
+            # 固定划分训练图，课程提供的 100 张验证原图留作最终测试。
+            self.img_list = sorted(root.glob('train/paris_train/*.jpg'))
+            random.Random(42).shuffle(self.img_list)
+            self.img_list = self.img_list[:2800] if split == 'train' else self.img_list[2800:]
         random.Random(123).shuffle(self.img_list)
         if args.limit:
             self.img_list = self.img_list[:args.limit]
@@ -41,14 +30,9 @@ class MyDataset(Dataset):
         return len(self.img_list)
 
     def __getitem__(self, idx):
-        key = self.img_list[idx]
         if idx not in self.cache:
-            if self.cifar:
-                image = self.images[key][0]
-            else:
-                with Image.open(key) as src:
-                    image = src.convert('RGB')
-            self.cache[idx] = self.transform(image)
+            with Image.open(self.img_list[idx]) as src:
+                self.cache[idx] = self.transform(src.convert('RGB'))
         gt = self.cache[idx]
         image = gt.clone()
         hole = slice(32+self.margin, 96-self.margin)
