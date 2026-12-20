@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-当前默认使用课程规模 CE（64 通道、4000 单元瓶颈、25 轮）。每轮验证，使用 test.py --run full_course --checkpoint best --split test 复测验证最优权重。旧版 4/12 轮实验单列存档。复测现有权重和从头训练见 [实验步骤](EXPERIMENT_GUIDE.md)，原始框架核对、论文与当前代码差异见 [报告笔记](REPORT_GUIDE.md)。运行产物保存在本机 runs/，不随 Git 分发。
+当前默认使用课程规模 CE（64 通道、4000 单元瓶颈、25 轮）。每轮验证，使用 test.py --run full_course --checkpoint best --split test 复测验证最优权重。报告只采用 25 轮正式实验（8 组对照 + 40 轮续训检查）；改版前的 4/12 轮初筛仅作本地过程痕迹，不参与报告。复测现有权重和从头训练见 [实验步骤](EXPERIMENT_GUIDE.md)，原始框架核对、论文与当前代码差异见 [报告笔记](REPORT_GUIDE.md)。运行产物保存在本机 runs/，不随 Git 分发。
 
 ## 题目原文
 

@@ -22,7 +22,7 @@ if (!(Test-Path dataset)) { tar xf ..\期末考试安排\dataset.rar }
 
 ### 先看已有结果
 
-正式对照的统一预算为 25 轮，沿用课程参考 train.py 的 niter。旧版 4 轮用于初筛，12 轮用于探索，旧权重仍可评估。完整 CE 的生成器有 71,124,544 个参数。以下命令均在上面设置好 $py 的 PowerShell 窗口执行。
+正式对照的统一预算为 25 轮，沿用课程参考 train.py 的 niter。改版前的 4/12 轮小规模初筛仅留作过程痕迹，不参与报告（见 REPORT_GUIDE 8.2）。完整 CE 的生成器有 71,124,544 个参数。以下命令均在上面设置好 $py 的 PowerShell 窗口执行。
 
 ~~~powershell
 & $py test.py --run full_course --checkpoint best --split test
@@ -76,7 +76,7 @@ Copy-Item runs/my_no_overlap runs/my_no_overlap40 -Recurse
 
 ### 如何决定轮数并测试
 
-1. 打开 train.csv，对照 MSE、weighted_MSE 和 val_PSNR。4 轮仅 176 次更新，旧版 batch 16 时四轮有 700 次更新，不能仅按轮次横比。
+1. 打开 train.csv，对照 MSE、weighted_MSE 和 val_PSNR。5 轮仅 220 次更新、25 轮为 1100 次；轮数相同不代表更新次数相同，不能仅按轮次横比。
 2. 主对照固定 25 轮。若最后五轮验证 PSNR 仍有明显新高，可另外续训到 40 轮。若训练误差继续下降而验证集数轮停滞，优先检查掩码设置和过拟合，保留最优轮。25 轮是实验预算，不能保证收敛。
 3. 用 val 选定方案，再跑留出测试。以下循环只处理已经训练好的新目录。不同测试会写出不同文件，相同命令重复运行会刷新同名输出。
 
@@ -120,5 +120,5 @@ foreach ($name in 'full_course','full_paper','small25','wave25','mse25') {
 ## 4. 需要保存的材料
 
 - runs/运行名/train.csv 每轮记录训练误差、验证 PSNR、峰值显存和时间。best.pth 仅保存最优生成器和配置，last.pth 含双网络和优化器，用于续训。完整 CE 每组约需 1.2 GB，保存末轮期间另需约 0.9 GB 临时空间。
-- best_test_e轮次_n100.csv 最后一行是逐图均值，PNG 前六张从左到右为遮挡、修补、原图。附加诊断文件带 _hole56 或 _hole50。runs/paris_curves.png 对应旧实验。
+- best_test_e轮次_n100.csv 最后一行是逐图均值，PNG 前六张从左到右为遮挡、修补、原图。附加诊断文件带 _hole56 或 _hole50（匹配洞宽补评）。runs/curves25.png 是 8 组 25 轮验证曲线；runs/paris_curves.png 是改版前旧实验的曲线，仅留档。
 - 本机保留数据和权重，提交代码排除 dataset、data、runs、缓存和无关参考资料，控制在 50M 内。正式报告按课程要求自行撰写。
